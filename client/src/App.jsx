@@ -283,7 +283,7 @@ function App() {
     showToast('Exported CSV Inventory Report!');
   };
 
-  const handleChatSend = (e) => {
+   const handleChatSend = (e) => {
     e.preventDefault();
     if (!chatInput.trim()) return;
     const rawQ = chatInput.trim();
@@ -295,7 +295,6 @@ function App() {
     const totalVal = enrichedProducts.reduce((acc, p) => acc + Number(p.quantity) * Number(p.price), 0);
     const totalQty = enrichedProducts.reduce((acc, p) => acc + Number(p.quantity), 0);
 
-    // Check if user asked about a specific product or SKU
     const matchedProduct = enrichedProducts.find(
       (p) =>
         q.includes(p.sku.toLowerCase()) ||
@@ -305,7 +304,7 @@ function App() {
     let reply = '';
 
     if (enrichedProducts.length === 0) {
-      reply = 'Abhi inventory khaali hai! Pehle upar "Load Demo Data" dabayein ya koi product add karein, phir main live analysis karunga.';
+      reply = 'Abhi inventory khaali hai! Pehle upar "Load Demo Data" dabayein ya koi product add karein.';
     } else if (['hi', 'hello', 'hey', 'namaste', 'help', 'kya kar sakte'].some((g) => q === g || q.startsWith(g + ' '))) {
       reply = `Namaste! Main aapke ${enrichedProducts.length} live SKUs ko analyze kar sakta hoon. Aap poochh sakte hain:\n• "Low stock items kaunse hain?"\n• "Total valuation kitni hai?"\n• "Sabse mehenga product kaunsa hai?"\n• Ya kisi product ka naam/SKU (e.g. "IND-101" ya "MacBook")!`;
     } else if (matchedProduct) {
@@ -314,22 +313,22 @@ function App() {
       }`;
     } else if (q.includes('out of stock') || q.includes('khatam') || q.includes('zero')) {
       reply = outItems.length
-        ? `🚨 Abhi ${outItems.length} item bilkul Out of Stock (0) hain: ${outItems.map((i) => `${i.name} (${i.sku})`).join(', ')}. Green WhatsApp button dabakar turant order bhejein!`
-        : 'Badhiya! Abhi koi bhi product 0 stock (Out of Stock) nahi hai.';
+        ? `🚨 Abhi ${outItems.length} item bilkul Out of Stock (0) hain: ${outItems.map((i) => `${i.name} (${i.sku})`).join(', ')}.`
+        : 'Badhiya! Abhi koi bhi product Out of Stock nahi hai.';
     } else if (q.includes('low') || q.includes('alert') || q.includes('restock') || q.includes('order') || q.includes('kam')) {
       reply = lowItems.length
         ? `⚠️ ${lowItems.length} items par Restock Alert hai:\n` +
           lowItems.map((i) => `• ${i.name}: ${i.quantity} bache hain (Order +${i.recommendedRestock})`).join('\n')
-        : 'Sabhi products healthy stock level par hain! Abhi kisi restock ki zaroorat nahi.';
+        : 'Sabhi products healthy stock level par hain!';
     } else if (q.includes('expensive') || q.includes('mehenga') || q.includes('highest price') || q.includes('costly')) {
       const topPrice = [...enrichedProducts].sort((a, b) => b.price - a.price)[0];
-      reply = `💎 Sabse mehenga product "${topPrice.name}" (${topPrice.sku}) hai, jiski keemat ₹${Number(topPrice.price).toLocaleString('en-IN')} hai (Stock: ${topPrice.quantity} units).`;
+      reply = `💎 Sabse mehenga product "${topPrice.name}" (${topPrice.sku}) hai — ₹${Number(topPrice.price).toLocaleString('en-IN')} (Stock: ${topPrice.quantity} units).`;
     } else if (q.includes('cheap') || q.includes('sasta') || q.includes('lowest price')) {
       const lowPrice = [...enrichedProducts].sort((a, b) => a.price - b.price)[0];
-      reply = `🏷️ Sabse sasta product "${lowPrice.name}" (${lowPrice.sku}) hai, jiski keemat ₹${Number(lowPrice.price).toLocaleString('en-IN')} hai.`;
+      reply = `🏷️ Sabse sasta product "${lowPrice.name}" (${lowPrice.sku}) hai — ₹${Number(lowPrice.price).toLocaleString('en-IN')}.`;
     } else if (q.includes('fast') || q.includes('tez') || q.includes('top selling') || q.includes('demand')) {
       reply = fastItems.length
-        ? `⚡ Fast-Moving (High Demand) items: ${fastItems.map((i) => `${i.name} (${i.dailySalesAvg}/day)`).join(', ')}. Inka stock hamesha buffer mein rakhein!`
+        ? `⚡ Fast-Moving items: ${fastItems.map((i) => `${i.name} (${i.dailySalesAvg}/day)`).join(', ')}.`
         : 'Abhi sabhi items moderate ya slow-moving velocity par chal rahe hain.';
     } else if (q.includes('value') || q.includes('valuation') || q.includes('paisa') || q.includes('worth') || q.includes('risk') || q.includes('total')) {
       reply = `💰 Warehouse Summary:\n• Total SKUs: ${enrichedProducts.length} (${totalQty} total units)\n• Total Asset Valuation: ₹${totalVal.toLocaleString('en-IN')}\n• Revenue at Risk: ₹${revenueAtRisk.toLocaleString('en-IN')}`;
@@ -339,31 +338,13 @@ function App() {
       reply = '📲 Table mein kisi bhi product ke aage green "WhatsApp" button par click karein — supplier ke liye automatic order message ready ho jayega.';
     } else {
       const topStock = [...enrichedProducts].sort((a, b) => b.quantity - a.quantity)[0];
-      reply = `📊 Live Snapshot: Abhi ${enrichedProducts.length} SKUs (${totalQty} units) hain, valuation ₹${totalVal.toLocaleString('en-IN')} hai. Sabse zyada stock "${topStock.name}" (${topStock.quantity} units) ka hai aur ${lowItems.length} items restock alert par hain. Kisi specific item ka naam ya SKU likh kar bhi poochh sakte hain!`;
+      reply = `📊 Live Snapshot: Abhi ${enrichedProducts.length} SKUs (${totalQty} units) hain, valuation ₹${totalVal.toLocaleString('en-IN')} hai. Sabse zyada stock "${topStock.name}" (${topStock.quantity} units) ka hai aur ${lowItems.length} items restock alert par hain.`;
     }
 
     setMessages((prev) => [...prev, { sender: 'user', text: rawQ }, { sender: 'ai', text: reply }]);
     setChatInput('');
   };
-    e.preventDefault();
-    if (!chatInput.trim()) return;
-    const q = chatInput.trim();
-    const lowItems = enrichedProducts.filter((p) => p.isLow);
-    const totalVal = enrichedProducts.reduce((acc, p) => acc + p.quantity * p.price, 0);
-
-    let reply = `Warehouse mein abhi ${enrichedProducts.length} SKUs hain, total valuation ₹${totalVal.toLocaleString('en-IN')} hai.`;
-    if (q.toLowerCase().includes('low') || q.toLowerCase().includes('stock') || q.toLowerCase().includes('alert')) {
-      reply = lowItems.length
-        ? `Abhi ${lowItems.length} items low/out-of-stock hain: ${lowItems.map((i) => `${i.name} (${i.quantity} left)`).join(', ')}. Table mein green WhatsApp button dabakar supplier ko turant order bhej dein!`
-        : 'Sabhi items healthy stock level par hain!';
-    } else if (q.toLowerCase().includes('gst') || q.toLowerCase().includes('bill') || q.toLowerCase().includes('barcode')) {
-      reply = 'Upar Barcode POS Scanner mein SKU (jaise IND-101) type karke Enter dabayein, ya kisi bhi row mein Bill icon dabakar 18% GST Invoice print karein.';
-    }
-
-    setMessages((prev) => [...prev, { sender: 'user', text: q }, { sender: 'ai', text: reply }]);
-    setChatInput('');
-  };
-
+   
   // Enrich products with AI Insights
   const enrichedProducts = products.map((item) => {
     const dailyRate = Math.max(1, Number(item.dailySalesAvg) || 2);
