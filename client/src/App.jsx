@@ -1225,7 +1225,15 @@ function App() {
                   borderRadius: '10px',
                   maxWidth: '85%'
                 }}>
-                  {m.text}
+                  {m.text.split(/(\*\*.*?\*\*)/g).map((part, idx) =>
+  part.startsWith('**') && part.endsWith('**') ? (
+    <strong key={idx} style={{ fontWeight: '700', color: '#ffffff' }}>
+      {part.slice(2, -2)}
+    </strong>
+  ) : (
+    part
+  )
+)}
                 </div>
               ))}
             </div>
