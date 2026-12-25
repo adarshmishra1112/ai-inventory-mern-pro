@@ -83,7 +83,7 @@ Agar sawal inventory ke baare mein ho toh upar wale live data se exact number ba
       'Maaf kijiye, abhi AI se jawab nahi mil paaya. Dobara try karein.';
 
     res.json({ reply });
-    
+    } catch (error) {
     res.status(500).json({ reply: 'AI server error: ' + error.message });
   }
 });
