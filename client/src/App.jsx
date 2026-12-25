@@ -497,9 +497,9 @@ function App() {
         <div style={{ width: '100%', maxWidth: '420px', background: 'rgba(15, 23, 42, 0.9)', border: '1px solid rgba(99, 102, 241, 0.3)', borderRadius: '18px', padding: '32px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.6)' }}>
           <div style={{ textAlign: 'center', marginBottom: '24px' }}>
             <span style={{ background: 'rgba(99, 102, 241, 0.2)', color: '#a5b4fc', padding: '4px 12px', borderRadius: '999px', fontSize: '11px', fontWeight: 700, letterSpacing: '1px' }}>
-              ENTERPRISE AI SAAS
+              SMART INVENTORY PORTAL
             </span>
-            <h1 style={{ fontSize: '28px', fontWeight: 800, margin: '10px 0 4px' }}>AI Inventory Pro</h1>
+            <h1 style={{ fontSize: '28px', fontWeight: 800, margin: '10px 0 4px' }}>AI Inventory Management System</h1>
             <p style={{ color: '#94a3b8', fontSize: '13px' }}>Predictive Supply Chain, WhatsApp Alerts & 18% GST POS</p>
           </div>
 
