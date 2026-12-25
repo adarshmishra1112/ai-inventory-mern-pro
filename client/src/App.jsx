@@ -491,19 +491,161 @@ function App() {
   ];
 
   // LOGIN / REGISTER SCREEN
+  // LOGIN / REGISTER SCREEN
   if (!token) {
     return (
-      <div style={{ minHeight: '100vh', background: 'radial-gradient(circle at top, #1e1b4b, #090d16)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', color: '#f8fafc', fontFamily: 'Inter, system-ui, sans-serif' }}>
-        <div style={{ width: '100%', maxWidth: '420px', background: 'rgba(15, 23, 42, 0.9)', border: '1px solid rgba(99, 102, 241, 0.3)', borderRadius: '18px', padding: '32px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.6)' }}>
-          <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-            <span style={{ background: 'rgba(99, 102, 241, 0.2)', color: '#a5b4fc', padding: '4px 12px', borderRadius: '999px', fontSize: '11px', fontWeight: 700, letterSpacing: '1px' }}>
-              SMART INVENTORY PORTAL
-            </span>
-            <h1 style={{ fontSize: '28px', fontWeight: 800, margin: '10px 0 4px' }}>AI Inventory Management System</h1>
-            <p style={{ color: '#94a3b8', fontSize: '13px' }}>Predictive Supply Chain, WhatsApp Alerts & 18% GST POS</p>
+      <div style={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexWrap: 'wrap',
+        background: '#f8fafc',
+        fontFamily: 'system-ui, -apple-system, sans-serif'
+      }}>
+        {/* LEFT PANEL: Clean Enterprise Banner */}
+        <div style={{
+          flex: '1 1 500px',
+          background: 'linear-gradient(135deg, #0b132b 0%, #0f172a 40%, #1e3a8a 100%)',
+          color: '#ffffff',
+          padding: '48px 40px',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          position: 'relative',
+          overflow: 'hidden',
+          minHeight: '480px'
+        }}>
+          {/* Subtle Accent Glow */}
+          <div style={{
+            position: 'absolute',
+            top: '-50px',
+            right: '-50px',
+            width: '250px',
+            height: '250px',
+            background: 'radial-gradient(circle, rgba(249,115,22,0.12) 0%, rgba(255,255,255,0) 70%)',
+            pointerEvents: 'none'
+          }} />
+
+          <div>
+            {/* Logo & Branding */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '24px' }}>
+              <div style={{
+                width: '46px',
+                height: '46px',
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, #f97316, #ea580c)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontWeight: '800',
+                fontSize: '20px',
+                color: '#ffffff',
+                boxShadow: '0 4px 14px rgba(249, 115, 22, 0.4)'
+              }}>
+                AI
+              </div>
+              <div>
+                <div style={{ fontSize: '19px', fontWeight: '800', letterSpacing: '0.2px' }}>
+                  AI Inventory Management System
+                </div>
+                <div style={{ fontSize: '10px', color: '#fcd34d', fontWeight: '700', letterSpacing: '1px', textTransform: 'uppercase', marginTop: '2px' }}>
+                  BHARAT ENTERPRISE EDITION
+                </div>
+              </div>
+            </div>
+
+            {/* Greeting Badge */}
+            <div style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              background: 'rgba(249, 115, 22, 0.15)',
+              border: '1px solid rgba(249, 115, 22, 0.35)',
+              padding: '6px 14px',
+              borderRadius: '999px',
+              fontSize: '13px',
+              fontWeight: '700',
+              color: '#fdba74',
+              marginBottom: '28px',
+              boxShadow: '0 2px 8px rgba(249, 115, 22, 0.1)'
+            }}>
+               Ram Ram Ji 🙏
+            </div>
+
+            {/* Hero Heading & Subtitle */}
+            <h1 style={{ fontSize: '32px', fontWeight: '800', lineHeight: '1.25', margin: '0 0 14px', maxWidth: '520px' }}>
+              Smart Warehouse & Supply Chain Control for <span style={{ color: '#fb923c' }}>Modern India</span>
+            </h1>
+            <p style={{ fontSize: '15px', color: '#cbd5e1', lineHeight: '1.6', maxWidth: '480px', margin: '0 0 32px' }}>
+              Real-time stock tracking, 18% GST-ready POS billing, omnichannel sync, aur Gemini AI Copilot — sab kuch ek secure portal mein.
+            </p>
           </div>
 
-{authError && (
+          {/* Stats Bar */}
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: '16px',
+            borderTop: '1px solid rgba(255,255,255,0.12)',
+            paddingTop: '24px',
+            marginTop: 'auto'
+          }}>
+            <div style={{ background: 'rgba(255,255,255,0.04)', padding: '12px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }}>
+              <div style={{ fontSize: '20px', fontWeight: '800', color: '#fb923c' }}>99.9%</div>
+              <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '2px' }}>Uptime Reliability</div>
+            </div>
+            <div style={{ background: 'rgba(255,255,255,0.04)', padding: '12px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }}>
+              <div style={{ fontSize: '20px', fontWeight: '800', color: '#34d399' }}>24/7</div>
+              <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '2px' }}>AI Stock Copilot</div>
+            </div>
+            <div style={{ background: 'rgba(255,255,255,0.04)', padding: '12px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }}>
+              <div style={{ fontSize: '20px', fontWeight: '800', color: '#fcd34d' }}>18% GST</div>
+              <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '2px' }}>Tax-Ready POS</div>
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT PANEL: Clean Onboarding & Login Card */}
+        <div style={{
+          flex: '1 1 450px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '40px 24px'
+        }}>
+          <div style={{
+            width: '100%',
+            maxWidth: '430px',
+            background: '#ffffff',
+            borderRadius: '20px',
+            padding: '40px 36px',
+            border: '1px solid #e2e8f0',
+            boxShadow: '0 10px 35px rgba(15, 23, 42, 0.05)',
+            color: '#0f172a'
+          }}>
+            <div style={{ marginBottom: '28px' }}>
+              <span style={{
+                display: 'inline-block',
+                background: '#eff6ff',
+                color: '#1d4ed8',
+                fontSize: '11px',
+                fontWeight: '700',
+                padding: '4px 10px',
+                borderRadius: '999px',
+                letterSpacing: '0.6px',
+                marginBottom: '10px'
+              }}>
+                SMART INVENTORY PORTAL
+              </span>
+              <h2 style={{ fontSize: '26px', fontWeight: '800', margin: '0 0 6px', color: '#0f172a' }}>
+                {isForgot ? 'Reset Password' : isRegister ? 'Create Account' : "Let's get started"}
+              </h2>
+              <p style={{ fontSize: '13px', color: '#64748b', margin: 0 }}>
+                Sign in to access your AI Inventory Management System
+              </p>
+            </div>
+
+            {/* YAHAN AAPKA EXISTING authError, authSuccess AUR <form onSubmit={...}>...</form> RAKHNA */}
+            {authError && (
             <div style={{ background: 'rgba(239, 68, 68, 0.15)', border: '1px solid #ef4444', color: '#fca5a5', padding: '10px 12px', borderRadius: '10px', fontSize: '13px', marginBottom: '16px', textAlign: 'center' }}>
               {authError}
             </div>
@@ -605,6 +747,7 @@ function App() {
           </form>
           
         </div>
+      </div>
       </div>
     );
   }
