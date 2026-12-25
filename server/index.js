@@ -50,7 +50,7 @@ app.post('/api/ai/chat', async (req, res) => {
         }))
       : [];
 
-    const prompt = `Aap "AI Inventory Pro" ke smart AI assistant ho. Hinglish ya English mein short, clear aur helpful jawab do (jaisa user poochhe).
+    const prompt = `Aap "AI Inventory Management System" ke smart AI assistant ho. Hinglish ya English mein short, clear aur helpful jawab do (jaisa user poochhe).
 Neeche user ka LIVE warehouse inventory data hai:
 ${JSON.stringify(safeInventory)}
 
