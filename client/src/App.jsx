@@ -852,7 +852,7 @@ function App() {
               </div>
             )}
           </div>
-        )}
+        )}  
 
         {/* 3 Analytics Charts */}
         {activeNav === 'command' && (
