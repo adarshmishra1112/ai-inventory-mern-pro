@@ -55,6 +55,12 @@ function App() {
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
 
+  const [isForgot, setIsForgot] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [authSuccess, setAuthSuccess] = useState('');
+  const [usersList, setUsersList] = useState([]);
+  const [usersLoading, setUsersLoading] = useState(false);
+
   const [activeNav, setActiveNav] = useState('command');
   const [products, setProducts] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -147,6 +153,77 @@ function App() {
     setProducts([]);
   };
 
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    setAuthError('');
+    setAuthSuccess('');
+    setAuthLoading(true);
+    try {
+      const res = await axios.post(`${API_URL}/auth/reset-password`, {
+        email,
+        name,
+        newPassword,
+      });
+      setAuthSuccess(res.data.message || 'Password reset successful! Ab login karein.');
+      setIsForgot(false);
+      setPassword('');
+      setNewPassword('');
+    } catch (err) {
+      setAuthError(err.response?.data?.message || 'Reset failed. Email aur Name check karein.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const fetchUsers = async () => {
+    if (!token || user?.role !== 'Admin') return;
+    setUsersLoading(true);
+    try {
+      const res = await axios.get(`${API_URL}/auth/users`, authHeaders);
+      setUsersList(res.data || []);
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to load users (Admin only)');
+    } finally {
+      setUsersLoading(false);
+    }
+  };
+
+  const handleChangeRole = async (id, newRole) => {
+    try {
+      await axios.put(`${API_URL}/auth/users/${id}/role`, { role: newRole }, authHeaders);
+      showToast(`Role updated to ${newRole}!`);
+      fetchUsers();
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Role update failed');
+    }
+  };
+
+  const handleAdminResetPass = async (id, userName) => {
+    const newPass = window.prompt(`${userName} ke liye naya password enter karein (min 6 chars):`);
+    if (!newPass) return;
+    if (newPass.length < 6) {
+      showToast('Password kam se kam 6 characters ka hona chahiye!');
+      return;
+    }
+    try {
+      const res = await axios.put(`${API_URL}/auth/users/${id}/password`, { newPassword: newPass }, authHeaders);
+      showToast(res.data.message || 'Password reset ho gaya!');
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Password reset failed');
+    }
+  };
+
+  const handleDeleteUser = async (id, userName) => {
+    if (!window.confirm(`Kya aap ${userName} ko delete karna chahte hain?`)) return;
+    try {
+      await axios.delete(`${API_URL}/auth/users/${id}`, authHeaders);
+      showToast(`${userName} deleted!`);
+      fetchUsers();
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Delete failed');
+    }
+  };
+  
   const handleAddProduct = async (e) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.sku.trim()) {
@@ -426,29 +503,37 @@ function App() {
             <p style={{ color: '#94a3b8', fontSize: '13px' }}>Predictive Supply Chain, WhatsApp Alerts & 18% GST POS</p>
           </div>
 
-          {authError && (
+{authError && (
             <div style={{ background: 'rgba(239, 68, 68, 0.15)', border: '1px solid #ef4444', color: '#fca5a5', padding: '10px 12px', borderRadius: '10px', fontSize: '13px', marginBottom: '16px', textAlign: 'center' }}>
               {authError}
             </div>
           )}
 
-          <form onSubmit={handleAuth} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {isRegister && (
-              <>
-                <input
-                  type="text"
-                  placeholder="Full Name (e.g. Adarsh Mishra)"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                  style={inputStyle}
-                />
-                <select value={role} onChange={(e) => setRole(e.target.value)} style={inputStyle}>
-                  <option value="Admin">Role: Admin / Owner</option>
-                  <option value="Manager">Role: Warehouse Manager</option>
-                </select>
-              </>
+          {authSuccess && (
+            <div style={{ background: 'rgba(16, 185, 129, 0.15)', border: '1px solid #10b981', color: '#6ee7b7', padding: '10px 12px', borderRadius: '10px', fontSize: '13px', marginBottom: '16px', textAlign: 'center' }}>
+              {authSuccess}
+            </div>
+          )}
+
+          <form onSubmit={isForgot ? handleResetPassword : handleAuth} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {(isRegister || isForgot) && (
+              <input
+                type="text"
+                placeholder={isForgot ? 'Registered Full Name' : 'Full Name (e.g. Adarsh Mishra)'}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                style={inputStyle}
+              />
             )}
+
+            {isRegister && !isForgot && (
+              <select value={role} onChange={(e) => setRole(e.target.value)} style={inputStyle}>
+                <option value="Admin">Role: Admin / Owner</option>
+                <option value="Staff">Role: Warehouse Staff</option>
+              </select>
+            )}
+
             <input
               type="email"
               placeholder="Email Address"
@@ -457,29 +542,68 @@ function App() {
               required
               style={inputStyle}
             />
-            <input
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              style={inputStyle}
-            />
+
+            {isForgot ? (
+              <input
+                type="password"
+                placeholder="New Password (min 6 chars)"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                required
+                style={inputStyle}
+              />
+            ) : (
+              <input
+                type="password"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                style={inputStyle}
+              />
+            )}
+
             <button
               type="submit"
               disabled={authLoading}
-              style={{ background: 'linear-gradient(135deg, #6366f1, #3b82f6)', color: '#fff', border: 'none', padding: '12px', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', marginTop: '4px' }}
+              style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', color: '#fff', border: 'none', padding: '12px', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', marginTop: '4px' }}
             >
-              {authLoading ? 'Connecting to Server (Wait 30s)...' : isRegister ? 'Create Enterprise Account' : 'Sign In to Command Center'}
+              {authLoading
+                ? 'Connecting to Server (Wait 30s)...'
+                : isForgot
+                ? 'Reset Password'
+                : isRegister
+                ? 'Create Enterprise Account'
+                : 'Sign In to Command Center'}
             </button>
-          </form>
 
-          <p
-            onClick={() => { setIsRegister(!isRegister); setAuthError(''); }}
-            style={{ textAlign: 'center', color: '#94a3b8', fontSize: '13px', marginTop: '18px', cursor: 'pointer' }}
-          >
-            {isRegister ? 'Already registered? Sign In' : 'New here? Create Enterprise Account'}
-          </p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', fontSize: '12px' }}>
+              <span
+                onClick={() => {
+                  setIsForgot(!isForgot);
+                  setIsRegister(false);
+                  setAuthError('');
+                  setAuthSuccess('');
+                }}
+                style={{ color: '#a5b4fc', cursor: 'pointer', textDecoration: 'underline' }}
+              >
+                {isForgot ? 'Back to Login' : 'Forgot Password?'}
+              </span>
+              {!isForgot && (
+                <span
+                  onClick={() => {
+                    setIsRegister(!isRegister);
+                    setAuthError('');
+                    setAuthSuccess('');
+                  }}
+                  style={{ color: '#94a3b8', cursor: 'pointer' }}
+                >
+                  {isRegister ? 'Already have an account? Login' : 'New here? Create Account'}
+                </span>
+              )}
+            </div>
+          </form>
+          
         </div>
       </div>
     );
@@ -526,6 +650,17 @@ function App() {
             <button onClick={() => setActiveNav('channels')} style={navBtnStyle(activeNav === 'channels')}>
               <Layers size={17} /> Omnichannel Sync
             </button>
+            {user?.role === 'Admin' && (
+              <button
+                onClick={() => {
+                  setActiveNav('users');
+                  fetchUsers();
+                }}
+                style={navBtnStyle(activeNav === 'users')}
+              >
+                <CheckCircle2 size={17} /> Team & Users
+              </button>
+            )}
           </nav>
         </div>
 
@@ -655,6 +790,69 @@ function App() {
             );
           })}
         </div>
+{activeNav === 'users' && user?.role === 'Admin' && (
+          <div style={{ ...panelStyle, marginBottom: '20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <h3 style={panelTitleStyle}>Team & Users Control Panel ({usersList.length})</h3>
+              <button onClick={fetchUsers} style={topBtnStyle('#334155')}>
+                <RefreshCw size={14} /> Refresh Users
+              </button>
+            </div>
+
+            {usersLoading ? (
+              <p style={{ color: '#94a3b8', fontSize: '13px' }}>Loading users...</p>
+            ) : (
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid #334155', color: '#94a3b8' }}>
+                      <th style={{ padding: '10px' }}>Name</th>
+                      <th style={{ padding: '10px' }}>Email</th>
+                      <th style={{ padding: '10px' }}>Role</th>
+                      <th style={{ padding: '10px' }}>Last Login</th>
+                      <th style={{ padding: '10px' }}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {usersList.map((u) => (
+                      <tr key={u._id} style={{ borderBottom: '1px solid #1e293b' }}>
+                        <td style={{ padding: '10px', fontWeight: 600 }}>{u.name}</td>
+                        <td style={{ padding: '10px', color: '#cbd5e1' }}>{u.email}</td>
+                        <td style={{ padding: '10px' }}>
+                          <select
+                            value={u.role}
+                            onChange={(e) => handleChangeRole(u._id, e.target.value)}
+                            style={{ background: '#0f172a', color: '#fff', border: '1px solid #334155', borderRadius: '6px', padding: '4px 8px', fontSize: '12px' }}
+                          >
+                            <option value="Admin">Admin</option>
+                            <option value="Staff">Staff</option>
+                          </select>
+                        </td>
+                        <td style={{ padding: '10px', color: '#94a3b8', fontSize: '12px' }}>
+                          {u.lastLogin ? new Date(u.lastLogin).toLocaleString('en-IN') : 'Never'}
+                        </td>
+                        <td style={{ padding: '10px', display: 'flex', gap: '8px' }}>
+                          <button
+                            onClick={() => handleAdminResetPass(u._id, u.name)}
+                            style={{ background: '#6366f1', color: '#fff', border: 'none', borderRadius: '6px', padding: '5px 10px', fontSize: '11px', cursor: 'pointer' }}
+                          >
+                            Reset Pass
+                          </button>
+                          <button
+                            onClick={() => handleDeleteUser(u._id, u.name)}
+                            style={{ background: '#ef4444', color: '#fff', border: 'none', borderRadius: '6px', padding: '5px 10px', fontSize: '11px', cursor: 'pointer' }}
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* 3 Analytics Charts */}
         {activeNav === 'command' && (
