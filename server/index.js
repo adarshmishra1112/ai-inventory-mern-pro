@@ -59,7 +59,7 @@ User ka sawal: "${message.trim()}"
 Agar sawal inventory ke baare mein ho toh upar wale live data se exact number batao. Agar sawal general ho (jaise business, GST, coding, ya kuch bhi), toh ChatGPT/Gemini ki tarah smart jawab do.`;
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
