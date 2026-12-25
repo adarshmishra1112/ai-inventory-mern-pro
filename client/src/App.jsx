@@ -627,7 +627,7 @@ function App() {
               <Sparkles size={20} color="#fff" />
             </div>
             <div>
-              <div style={{ fontWeight: 800, fontSize: '16px' }}>AI Inventory Pro</div>
+              <div style={{ fontWeight: 800, fontSize: '16px' }}>AI Inventory Management System</div>
               <div style={{ fontSize: '10px', color: '#64748b' }}>Bharat Enterprise Edition</div>
             </div>
           </div>
